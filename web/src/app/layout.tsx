@@ -9,6 +9,8 @@ import "./globals.css";
 const vazir = Vazirmatn({ subsets: ["arabic", "latin"], variable: "--font-vazir" });
 
 export const metadata: Metadata = {
+  // آدرس اصلی سایت (برای پیش‌نمایش لینک‌ها در تلگرام و واتس‌اپ)
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: `${SITE_NAME} | ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
   description: "ثبت رایگان آگهی حیوان گمشده و پیداشده. سگ، گربه، پرنده و حیوانات دیگر را در شهر خودتان پیدا کنید.",
 };

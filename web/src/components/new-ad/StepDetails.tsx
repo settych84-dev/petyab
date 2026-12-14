@@ -118,6 +118,11 @@ export default function StepDetails({
             {err("title")}
           </Field>
         </div>
+        {isLost && (
+          <Field label="اسم حیوان" hint="اسمی که به آن واکنش نشان می‌دهد">
+            <input className={inputCls} value={draft.pet_name} maxLength={40} placeholder="مثلاً ملوس" onChange={(e) => update({ pet_name: e.target.value })} />
+          </Field>
+        )}
         <Field label="نژاد">
           <input className={inputCls} value={draft.breed} maxLength={80} placeholder="اگر می‌دانید" onChange={(e) => update({ breed: e.target.value })} />
         </Field>

@@ -21,7 +21,7 @@ export async function searchAds(f: AdFilters, perPage = 24) {
   if (f.species) { parts.push("species = {:species}"); params.species = f.species; }
   if (f.province) { parts.push("province = {:province}"); params.province = f.province; }
   if (f.q) {
-    parts.push("(title ~ {:q} || description ~ {:q} || breed ~ {:q} || city ~ {:q} || area ~ {:q})");
+    parts.push("(title ~ {:q} || pet_name ~ {:q} || description ~ {:q} || breed ~ {:q} || city ~ {:q} || area ~ {:q})");
     params.q = f.q;
   }
   const res = await pb.collection("ads").getList<Ad>(f.page ?? 1, perPage, {

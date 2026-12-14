@@ -8,6 +8,7 @@ export interface Ad {
   kind: AdKind;
   species: Species;
   title: string;
+  pet_name: string;
   description: string;
   breed: string;
   color: string;
@@ -19,7 +20,8 @@ export interface Ad {
   location: { lat: number; lon: number };
   event_date: string;
   photos: string[];
-  contact_phone: string;
+  /** فقط برای صاحب آگهی و مدیر برگردانده می‌شود؛ بقیه با دکمه‌ی «نمایش شماره» */
+  contact_phone?: string;
   reward: number;
   status: AdStatus;
   vip: boolean;
@@ -30,4 +32,7 @@ export interface Ad {
   owner: string;
   created: string;
   updated: string;
+  /** فقط برای مدیر: تعداد آگهی‌های فعال مشابه همین کاربر */
+  similar_count?: number;
+  expand?: { owner?: { id: string; phone: string; is_banned?: boolean } };
 }

@@ -11,6 +11,7 @@ export function rewardNumber(s: string) {
 /** پیش‌نمایش آگهی همان‌طور که دیگران می‌بینند */
 export default function StepReview({ draft, photos }: { draft: Draft; photos: Photo[] }) {
   const rows: [string, string][] = [
+    ["اسم", draft.kind === "lost" ? draft.pet_name : ""],
     ["حیوان", SPECIES_LABELS[draft.species as Species]],
     ["نژاد", draft.breed],
     ["رنگ", draft.color],

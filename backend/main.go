@@ -18,11 +18,13 @@ func main() {
 	sms := newSMSSender()
 	registerAdHooks(app)
 	registerCleanup(app)
+	registerSecurityHooks(app)
 
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
 		registerPhoneAuthRoutes(se, sms)
 		registerAdRoutes(se)
 		registerCleanupRoute(se)
+		registerSecurityRoutes(se)
 		return se.Next()
 	})
 

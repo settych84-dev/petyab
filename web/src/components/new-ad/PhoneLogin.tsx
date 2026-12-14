@@ -76,7 +76,11 @@ export default function PhoneLogin({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />
-            <button disabled={loading || phone.length < 10} className="mt-4 w-full rounded-xl bg-brand-600 py-3 font-bold text-white hover:bg-brand-700 disabled:opacity-50">
+            <p className="mt-3 text-xs text-stone-500">
+              ورود به معنی پذیرش <a href="/rules" target="_blank" className="text-brand-700 underline">قوانین</a> و{" "}
+              <a href="/privacy" target="_blank" className="text-brand-700 underline">حریم خصوصی</a> سایت است.
+            </p>
+            <button disabled={loading || phone.length < 10} className="mt-3 w-full rounded-xl bg-brand-600 py-3 font-bold text-white hover:bg-brand-700 disabled:opacity-50">
               {loading ? "در حال ارسال…" : "دریافت کد تأیید"}
             </button>
           </form>

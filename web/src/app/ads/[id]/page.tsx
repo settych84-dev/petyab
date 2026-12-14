@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import KindBadge from "@/components/KindBadge";
+import PhoneReveal from "@/components/PhoneReveal";
+import { SafetyTips } from "@/components/SafetyTips";
+import ShareButtons from "@/components/ShareButtons";
 import ViewPing from "@/components/ViewPing";
 import { isExpired } from "@/lib/ad-status";
 import { getAd } from "@/lib/ads";
@@ -69,6 +72,12 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <h1 className="mt-3 text-2xl font-black">{ad.title}</h1>
 
+        {ad.kind === "lost" && ad.pet_name && (
+          <p className="mt-3 rounded-xl bg-brand-50 p-3 text-brand-700">
+            اسمش: <b className="text-lg">{ad.pet_name}</b> <span className="text-sm">(با این اسم صدایش کنید)</span>
+          </p>
+        )}
+
         {resolved && (
           <p className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
             خبر خوب! این حیوان به خانه برگشته است. 🎉
@@ -80,7 +89,10 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
         )}
 
         {ad.reward > 0 && !resolved && (
-          <p className="mt-3 rounded-xl bg-amber-50 p-3 font-bold text-amber-800">مژدگانی: {toman(ad.reward)}</p>
+          <div className="mt-3 rounded-xl bg-amber-50 p-3 text-amber-800">
+            <p className="font-bold">مژدگانی: {toman(ad.reward)}</p>
+            <p className="mt-1 text-xs">مژدگانی فقط پس از تحویل حضوری حیوان پرداخت می‌شود، نه پیش از آن.</p>
+          </div>
         )}
 
         <dl className="mt-5 divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
@@ -96,14 +108,29 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
           <p className="mt-5 whitespace-pre-line leading-8 text-stone-700">{ad.description}</p>
         )}
 
-        {ad.contact_phone && !resolved && (
-          <a
-            href={`tel:${ad.contact_phone}`}
-            className="mt-6 block rounded-xl bg-brand-600 py-3 text-center font-bold text-white hover:bg-brand-700"
-          >
-            📞 تماس: <span dir="ltr">{faDigits(ad.contact_phone)}</span>
-          </a>
+        {!resolved && !isExpired(ad) && <PhoneReveal adId={ad.id} hasReward={ad.reward > 0} />}
+
+        {!resolved && (
+          <div className="mt-3">
+            <SafetyTips compact />
+          </div>
         )}
+
+        {!resolved && (
+          <div className="mt-6 rounded-2xl border border-stone-200 bg-white p-4">
+            <ShareButtons
+              path={`/ads/${ad.id}`}
+              text={`${ad.kind === "lost" ? "🆘 گمشده" : "🐾 پیدا شده"}: ${ad.title} - ${ad.city}${ad.area ? "، " + ad.area : ""}`}
+            />
+          </div>
+        )}
+
+        <Link
+          href={`/contact?ad=${ad.id}`}
+          className="mt-4 block rounded-xl border border-red-200 py-2.5 text-center text-sm font-bold text-red-600 hover:bg-red-50"
+        >
+          🚩 گزارش این آگهی (کلاهبرداری، تکراری یا نامناسب)
+        </Link>
 
         <Link href="/ads" className="mt-4 block text-center text-sm text-stone-500 hover:underline">
           بازگشت به آگهی‌ها

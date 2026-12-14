@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import PhoneLogin from "@/components/new-ad/PhoneLogin";
+import ShareButtons from "@/components/ShareButtons";
 import { daysLeft, displayStatus, isExpired } from "@/lib/ad-status";
 import { SPECIES_EMOJI, STATUS_LABELS, STATUS_STYLES } from "@/lib/constants";
 import { faDigits, timeAgo, toman } from "@/lib/format";
@@ -123,6 +124,11 @@ export default function MyAds() {
                   </div>
                 </div>
 
+                {approved && !isExpired(ad) && (
+                  <div className="mt-3 overflow-x-auto">
+                    <ShareButtons compact path={`/ads/${ad.id}`} text={`${ad.kind === "lost" ? "🆘 گمشده" : "🐾 پیدا شده"}: ${ad.title} - ${ad.city}`} />
+                  </div>
+                )}
                 <div className="mt-3 flex flex-wrap gap-2 border-t border-stone-100 pt-3">
                   {approved && !isExpired(ad) && (
                     <button disabled={!!busy} onClick={() => act(ad.id, "resolve", "تبریک! خیلی خوشحالیم که به خانه برگشت. 🏠")} className={`${btn} border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100`}>

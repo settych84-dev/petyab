@@ -4,6 +4,7 @@ export interface Draft {
   kind: AdKind | "";
   species: Species | "";
   title: string;
+  pet_name: string;
   breed: string;
   color: string;
   gender: "" | "male" | "female" | "unknown";
@@ -28,7 +29,7 @@ export interface Photo {
 }
 
 export const emptyDraft: Draft = {
-  kind: "", species: "", title: "", breed: "", color: "", gender: "", age: "",
+  kind: "", species: "", title: "", pet_name: "", breed: "", color: "", gender: "", age: "",
   province: "", city: "", area: "", lat: null, lon: null, event_date: "", reward: "", description: "",
 };
 

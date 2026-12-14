@@ -65,3 +65,19 @@ export const REJECT_REASONS = [
   "آگهی تکراری",
   "محتوای نامناسب",
 ];
+
+// اطلاعات تماس سایت (قبل از انتشار، اطلاعات واقعی جایگزین شود)
+export const CONTACT = {
+  email: "", // بعد از خرید دامنه: info@دامنه
+  phone: "",
+  telegram: "",
+  city: "تهران",
+};
+
+export const MESSAGE_SUBJECTS: Record<string, string> = {
+  report: "گزارش آگهی مشکوک یا کلاهبرداری",
+  problem: "مشکل در استفاده از سایت",
+  suggestion: "پیشنهاد یا انتقاد",
+  delete_account: "درخواست حذف حساب",
+  other: "سایر",
+};
