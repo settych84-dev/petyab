@@ -1,0 +1,43 @@
+import type { AdKind, Species } from "./types";
+
+export const SITE_NAME = "پت یاب";
+export const SITE_TAGLINE = "آگهی حیوانات گمشده و پیداشده در سراسر ایران";
+
+export const KIND_LABELS: Record<AdKind, string> = {
+  lost: "گمشده",
+  found: "پیدا شده",
+};
+
+// رنگ برچسب هر نوع آگهی
+export const KIND_STYLES: Record<AdKind, string> = {
+  lost: "bg-red-100 text-red-700",
+  found: "bg-emerald-100 text-emerald-700",
+};
+
+export const SPECIES_LABELS: Record<Species, string> = {
+  dog: "سگ",
+  cat: "گربه",
+  bird: "پرنده",
+  other: "سایر",
+};
+
+export const SPECIES_EMOJI: Record<Species, string> = {
+  dog: "🐕",
+  cat: "🐈",
+  bird: "🦜",
+  other: "🐾",
+};
+
+export const GENDER_LABELS: Record<string, string> = {
+  male: "نر",
+  female: "ماده",
+  unknown: "نامشخص",
+};
+
+export const PROVINCES = [
+  "تهران", "البرز", "اصفهان", "فارس", "خراسان رضوی", "آذربایجان شرقی", "آذربایجان غربی",
+  "اردبیل", "ایلام", "بوشهر", "چهارمحال و بختیاری", "خراسان جنوبی", "خراسان شمالی",
+  "خوزستان", "زنجان", "سمنان", "سیستان و بلوچستان", "قزوین", "قم", "کردستان", "کرمان",
+  "کرمانشاه", "کهگیلویه و بویراحمد", "گلستان", "گیلان", "لرستان", "مازندران", "مرکزی",
+  "هرمزگان", "همدان", "یزد",
+];

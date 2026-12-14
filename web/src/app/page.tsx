@@ -1,0 +1,69 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import AdGrid, { AdGridSkeleton } from "@/components/AdGrid";
+import SearchBar from "@/components/SearchBar";
+import { getLatestAds } from "@/lib/ads";
+import { SPECIES_EMOJI, SPECIES_LABELS } from "@/lib/constants";
+import type { Species } from "@/lib/types";
+
+export default function Home() {
+  return (
+    <>
+      <section className="bg-gradient-to-b from-brand-100 to-transparent">
+        <div className="mx-auto max-w-6xl px-4 pb-10 pt-12 text-center sm:pt-16">
+          <h1 className="text-3xl font-black leading-tight text-stone-900 sm:text-5xl">
+            حیوان خانگی‌ات گم شده؟
+            <br />
+            <span className="text-brand-600">با هم پیداش می‌کنیم.</span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-stone-600">
+            آگهی حیوان گمشده یا پیداشده‌ات را رایگان ثبت کن تا مردم شهرت ببینند.
+          </p>
+          <div className="mx-auto mt-8 max-w-3xl">
+            <SearchBar />
+          </div>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            {(Object.keys(SPECIES_LABELS) as Species[]).map((s) => (
+              <Link
+                key={s}
+                href={`/ads?species=${s}`}
+                className="rounded-full border border-brand-200 bg-white px-4 py-1.5 text-sm hover:border-brand-400"
+              >
+                {SPECIES_EMOJI[s]} {SPECIES_LABELS[s]}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4">
+        <div className="mb-4 flex items-end justify-between">
+          <h2 className="text-xl font-black">آخرین آگهی‌ها</h2>
+          <Link href="/ads" className="text-sm font-bold text-brand-600 hover:underline">همه آگهی‌ها ←</Link>
+        </div>
+        <Suspense fallback={<AdGridSkeleton />}>
+          <LatestAds />
+        </Suspense>
+      </section>
+
+      <section className="mx-auto mt-14 grid max-w-6xl gap-4 px-4 sm:grid-cols-3">
+        {[
+          ["📝", "آگهی بگذار", "عکس، محل و زمان گم شدن یا پیدا شدن حیوان را ثبت کن."],
+          ["📣", "دیده شو", "آگهی بعد از بررسی منتشر می‌شود و مردم همان محله می‌بینند."],
+          ["🏡", "برگردون خونه", "وقتی پیدا شد، آگهی را «پیدا شد» کن تا بقیه هم امیدوار شوند."],
+        ].map(([icon, title, text]) => (
+          <div key={title} className="rounded-2xl border border-stone-200 bg-white p-5">
+            <div className="text-3xl">{icon}</div>
+            <h3 className="mt-2 font-bold">{title}</h3>
+            <p className="mt-1 text-sm text-stone-500">{text}</p>
+          </div>
+        ))}
+      </section>
+    </>
+  );
+}
+
+async function LatestAds() {
+  const ads = await getLatestAds(8);
+  return <AdGrid ads={ads} />;
+}

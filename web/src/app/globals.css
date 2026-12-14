@@ -1,0 +1,26 @@
+@import "tailwindcss" theme(static);
+
+/* رنگ اصلی سایت (brand) از روی تم انتخاب‌شده می‌آید */
+@theme inline {
+  --font-sans: var(--font-vazir), Tahoma, sans-serif;
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-400: var(--brand-400);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+}
+
+/* تم سایت: سبز آرام (برای عوض کردن رنگ کل سایت، فقط این‌جا را تغییر بده) */
+:root {
+  --brand-50: var(--color-teal-50);
+  --brand-100: var(--color-teal-100);
+  --brand-200: var(--color-teal-200);
+  --brand-400: var(--color-teal-400);
+  --brand-600: var(--color-teal-600);
+  --brand-700: var(--color-teal-700);
+}
+
+html {
+  scroll-behavior: smooth;
+}
