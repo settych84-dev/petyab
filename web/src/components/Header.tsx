@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/constants";
+import AccountButton from "./AccountButton";
 
 export default function Header() {
   return (
@@ -10,8 +11,9 @@ export default function Header() {
           {SITE_NAME}
         </Link>
         <nav className="flex items-center gap-1 text-sm font-medium text-stone-700 sm:gap-3">
-          <Link href="/ads?kind=lost" className="rounded-lg px-2 py-1.5 hover:bg-stone-100">گمشده‌ها</Link>
-          <Link href="/ads?kind=found" className="rounded-lg px-2 py-1.5 hover:bg-stone-100">پیداشده‌ها</Link>
+          <Link href="/ads?kind=lost" className="hidden rounded-lg px-2 py-1.5 hover:bg-stone-100 sm:inline">گمشده‌ها</Link>
+          <Link href="/ads?kind=found" className="hidden rounded-lg px-2 py-1.5 hover:bg-stone-100 sm:inline">پیداشده‌ها</Link>
+          <AccountButton />
           <Link
             href="/new"
             className="rounded-xl bg-brand-600 px-3 py-2 font-bold text-white shadow-sm hover:bg-brand-700"

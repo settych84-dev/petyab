@@ -6,7 +6,15 @@ import { faDigits } from "@/lib/format";
 import { inputCls } from "./StepDetails";
 
 /** پنجره ورود با موبایل: ۱) گرفتن شماره ۲) وارد کردن کد پیامکی */
-export default function PhoneLogin({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+export default function PhoneLogin({
+  onDone,
+  onCancel,
+  description = "برای انتشار آگهی، شماره موبایلتان را تأیید کنید. این شماره برای تماس در آگهی نمایش داده می‌شود.",
+}: {
+  onDone: () => void;
+  onCancel: () => void;
+  description?: string;
+}) {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<"phone" | "code">("phone");
@@ -55,9 +63,7 @@ export default function PhoneLogin({ onDone, onCancel }: { onDone: () => void; o
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" onClick={onCancel}>
       <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-black">ورود با شماره موبایل</h2>
-        <p className="mt-1 text-sm text-stone-500">
-          برای انتشار آگهی، شماره موبایلتان را تأیید کنید. این شماره برای تماس در آگهی نمایش داده می‌شود.
-        </p>
+        <p className="mt-1 text-sm text-stone-500">{description}</p>
 
         {stage === "phone" ? (
           <form onSubmit={(e) => { e.preventDefault(); requestCode(); }} className="mt-5">

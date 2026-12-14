@@ -40,7 +40,7 @@ const ads = [
 
 for (const ad of ads) {
   await api("/api/collections/ads/records", {
-    status: "approved", contact_phone: "09120000000", views: Math.floor(Math.random() * 300), ...ad, owner: user.id,
+    status: "approved", expires_at: days(-30), bumped_at: days(0), contact_phone: "09120000000", views: Math.floor(Math.random() * 300), ...ad, owner: user.id,
   }, token);
 }
 console.log(`ساخته شد: ${ads.length} آگهی نمونه`);

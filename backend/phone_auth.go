@@ -169,6 +169,20 @@ func registerPhoneAuthRoutes(se *core.ServeEvent, sms SMSSender) {
 			}
 		}
 
+		// شماره‌هایی که در ADMIN_PHONES آمده‌اند، مدیر سایت هستند (مثلاً ADMIN_PHONES=09121234567,09351234567)
+		wantAdmin := false
+		for _, p := range strings.Split(os.Getenv("ADMIN_PHONES"), ",") {
+			if normalizePhone(p) == phone {
+				wantAdmin = true
+			}
+		}
+		if user.GetBool("is_admin") != wantAdmin {
+			user.Set("is_admin", wantAdmin)
+			if err := e.App.Save(user); err != nil {
+				return err
+			}
+		}
+
 		return apis.RecordAuthResponse(e, user, "phone", nil)
 	})
 }

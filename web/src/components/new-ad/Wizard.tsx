@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { fileUrl } from "@/lib/pb";
 import { browserPb, errorMessage } from "@/lib/pb-client";
+import type { Ad } from "@/lib/types";
 import PhoneLogin from "./PhoneLogin";
 import StepCategory from "./StepCategory";
 import StepDetails from "./StepDetails";
@@ -12,10 +14,24 @@ import { emptyDraft, type Draft, type Photo } from "./types";
 
 const DRAFT_KEY = "petyab:new-ad-draft";
 
-export default function Wizard() {
-  const [step, setStep] = useState(0);
-  const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [photos, setPhotos] = useState<Photo[]>([]);
+function draftFromAd(ad: Ad): Draft {
+  return {
+    kind: ad.kind, species: ad.species, title: ad.title, breed: ad.breed, color: ad.color,
+    gender: ad.gender, age: ad.age, province: ad.province, city: ad.city, area: ad.area,
+    lat: ad.location?.lat || null, lon: ad.location?.lon || null,
+    event_date: ad.event_date ? ad.event_date.slice(0, 10) : "",
+    reward: ad.reward ? String(ad.reward) : "", description: ad.description,
+  };
+}
+
+/** فرم سه‌مرحله‌ای ثبت آگهی؛ اگر editAd داده شود، همان آگهی ویرایش می‌شود */
+export default function Wizard({ editAd }: { editAd?: Ad }) {
+  const editing = Boolean(editAd);
+  const [step, setStep] = useState(editing ? 1 : 0);
+  const [draft, setDraft] = useState<Draft>(editAd ? draftFromAd(editAd) : emptyDraft);
+  const [photos, setPhotos] = useState<Photo[]>(
+    editAd ? editAd.photos.map((name) => ({ id: name, existing: name, preview: fileUrl(editAd, name, "400x300") })) : [],
+  );
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({});
   const [showLogin, setShowLogin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -24,15 +40,16 @@ export default function Wizard() {
 
   // پیش‌نویس متن‌ها در مرورگر نگه داشته می‌شود تا با رفرش از بین نرود
   useEffect(() => {
+    if (editing) return;
     try {
       const saved = sessionStorage.getItem(DRAFT_KEY);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setDraft({ ...emptyDraft, ...JSON.parse(saved) });
     } catch {}
-  }, []);
+  }, [editing]);
   useEffect(() => {
-    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-  }, [draft]);
+    if (!editing) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  }, [draft, editing]);
 
   const update = (patch: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...patch }));
@@ -77,7 +94,7 @@ export default function Wizard() {
     setSubmitError("");
     try {
       const user = pb.authStore.record;
-      const ad = await pb.collection("ads").create({
+      const fields = {
         kind: draft.kind,
         species: draft.species,
         title: draft.title.trim(),
@@ -88,17 +105,31 @@ export default function Wizard() {
         province: draft.province,
         city: draft.city.trim(),
         area: draft.area.trim(),
-        location: draft.lat !== null ? { lat: draft.lat, lon: draft.lon } : undefined,
+        location: draft.lat !== null ? { lat: draft.lat, lon: draft.lon } : { lat: 0, lon: 0 },
         event_date: draft.event_date ? `${draft.event_date} 12:00:00.000Z` : "",
         reward: draft.kind === "lost" ? rewardNumber(draft.reward) : 0,
         description: draft.description.trim(),
-        contact_phone: user.phone,
-        photos: photos.map((p) => p.file),
-        status: "pending",
-        owner: user.id,
-      });
-      sessionStorage.removeItem(DRAFT_KEY);
-      photos.forEach((p) => URL.revokeObjectURL(p.preview));
+      };
+      const newFiles = photos.filter((p) => p.file).map((p) => p.file!);
+      let ad;
+      if (editAd) {
+        const kept = new Set(photos.filter((p) => p.existing).map((p) => p.existing));
+        ad = await pb.collection("ads").update(editAd.id, {
+          ...fields,
+          "photos-": editAd.photos.filter((n) => !kept.has(n)),
+          "photos+": newFiles,
+        });
+      } else {
+        ad = await pb.collection("ads").create({
+          ...fields,
+          contact_phone: user.phone,
+          photos: newFiles,
+          status: "pending",
+          owner: user.id,
+        });
+      }
+      if (!editing) sessionStorage.removeItem(DRAFT_KEY);
+      photos.forEach((p) => p.file && URL.revokeObjectURL(p.preview));
       setDoneId(ad.id);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
@@ -112,16 +143,19 @@ export default function Wizard() {
     return (
       <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center">
         <div className="text-6xl">✅</div>
-        <h2 className="mt-3 text-2xl font-black">آگهی شما ثبت شد</h2>
+        <h2 className="mt-3 text-2xl font-black">{editing ? "تغییرات ذخیره شد" : "آگهی شما ثبت شد"}</h2>
         <p className="mt-2 text-stone-500">بعد از بررسی (معمولاً کمتر از چند ساعت) منتشر می‌شود.</p>
         <div className="mt-6 flex justify-center gap-3">
+          <Link href="/my" className="rounded-xl border border-stone-300 px-5 py-2.5 font-bold hover:bg-stone-50">آگهی‌های من</Link>
           <Link href="/" className="rounded-xl bg-brand-600 px-5 py-2.5 font-bold text-white hover:bg-brand-700">صفحه اصلی</Link>
-          <button
-            onClick={() => { setDoneId(""); setDraft(emptyDraft); setPhotos([]); setStep(0); }}
-            className="rounded-xl border border-stone-300 px-5 py-2.5 font-bold hover:bg-stone-50"
-          >
-            آگهی جدید
-          </button>
+          {!editing && (
+            <button
+              onClick={() => { setDoneId(""); setDraft(emptyDraft); setPhotos([]); setStep(0); }}
+              className="rounded-xl border border-stone-300 px-5 py-2.5 font-bold hover:bg-stone-50"
+            >
+              آگهی جدید
+            </button>
+          )}
         </div>
       </div>
     );
@@ -159,7 +193,7 @@ export default function Wizard() {
             disabled={submitting}
             className="flex-1 rounded-xl bg-brand-600 py-3 font-bold text-white hover:bg-brand-700 disabled:opacity-50"
           >
-            {submitting ? "در حال ثبت…" : "انتشار آگهی"}
+            {submitting ? "در حال ثبت…" : editing ? "ذخیره و ارسال برای بررسی" : "انتشار آگهی"}
           </button>
         )}
       </div>

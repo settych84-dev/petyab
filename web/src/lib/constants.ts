@@ -41,3 +41,27 @@ export const PROVINCES = [
   "کرمانشاه", "کهگیلویه و بویراحمد", "گلستان", "گیلان", "لرستان", "مازندران", "مرکزی",
   "هرمزگان", "همدان", "یزد",
 ];
+
+export const STATUS_LABELS: Record<string, string> = {
+  pending: "در انتظار بررسی",
+  approved: "منتشر شده",
+  rejected: "رد شده",
+  resolved: "به خانه برگشت 🏠",
+  expired: "منقضی شده",
+};
+
+export const STATUS_STYLES: Record<string, string> = {
+  pending: "bg-amber-100 text-amber-800",
+  approved: "bg-emerald-100 text-emerald-800",
+  rejected: "bg-red-100 text-red-700",
+  resolved: "bg-stone-800 text-white",
+  expired: "bg-stone-200 text-stone-600",
+};
+
+export const REJECT_REASONS = [
+  "عکس نامناسب یا غیرواقعی",
+  "اطلاعات ناقص یا نادرست",
+  "آگهی تبلیغاتی یا فروش حیوان",
+  "آگهی تکراری",
+  "محتوای نامناسب",
+];

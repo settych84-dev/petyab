@@ -9,7 +9,8 @@ export interface AdFilters {
   page?: number;
 }
 
-const PUBLIC = "(status = 'approved' || status = 'resolved')";
+// آگهی‌های تأییدشده‌ای که منقضی نشده‌اند، و آگهی‌های «پیدا شد»
+const PUBLIC = "((status = 'approved' && expires_at > @now) || status = 'resolved')";
 
 /** جستجوی آگهی‌ها با فیلتر؛ آگهی‌های ویژه اول و بعد جدیدترها */
 export async function searchAds(f: AdFilters, perPage = 24) {
@@ -25,7 +26,7 @@ export async function searchAds(f: AdFilters, perPage = 24) {
   }
   const res = await pb.collection("ads").getList<Ad>(f.page ?? 1, perPage, {
     filter: pb.filter(parts.join(" && "), params),
-    sort: "-vip,-created",
+    sort: "-vip,-bumped_at,-created",
   });
   return res;
 }

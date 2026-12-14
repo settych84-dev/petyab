@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import KindBadge from "@/components/KindBadge";
+import ViewPing from "@/components/ViewPing";
+import { isExpired } from "@/lib/ad-status";
 import { getAd } from "@/lib/ads";
 import { GENDER_LABELS, KIND_LABELS, SPECIES_EMOJI, SPECIES_LABELS } from "@/lib/constants";
 import { faDigits, persianDate, timeAgo, toman } from "@/lib/format";
@@ -46,6 +48,7 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <article className="grid gap-6 md:grid-cols-2">
+      <ViewPing id={ad.id} />
       <div className="space-y-2">
         {ad.photos.length ? (
           ad.photos.map((p) => (
@@ -70,6 +73,10 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
           <p className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
             خبر خوب! این حیوان به خانه برگشته است. 🎉
           </p>
+        )}
+
+        {isExpired(ad) && (
+          <p className="mt-3 rounded-xl bg-stone-100 p-3 text-sm text-stone-600">این آگهی منقضی شده و دیگر در لیست آگهی‌ها نمایش داده نمی‌شود.</p>
         )}
 
         {ad.reward > 0 && !resolved && (

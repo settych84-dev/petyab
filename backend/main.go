@@ -16,9 +16,13 @@ func main() {
 	jsvm.MustRegister(app, jsvm.Config{})
 
 	sms := newSMSSender()
+	registerAdHooks(app)
+	registerCleanup(app)
 
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
 		registerPhoneAuthRoutes(se, sms)
+		registerAdRoutes(se)
+		registerCleanupRoute(se)
 		return se.Next()
 	})
 

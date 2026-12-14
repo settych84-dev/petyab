@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { GENDER_LABELS, PROVINCES } from "@/lib/constants";
 import { faDigits } from "@/lib/format";
 import { compressImage } from "@/lib/image";
+import JalaliDatePicker from "@/components/JalaliDatePicker";
 import { MAX_PHOTOS, type Draft, type Photo } from "./types";
 
 const LocationPicker = dynamic(() => import("./LocationPicker"), {
@@ -15,13 +16,14 @@ const LocationPicker = dynamic(() => import("./LocationPicker"), {
 export const inputCls =
   "mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100";
 
-function Field({ label, required, hint, children }: { label: string; required?: boolean; hint?: string; children: React.ReactNode }) {
+function Field({ label, required, hint, children, asDiv }: { label: string; required?: boolean; hint?: string; children: React.ReactNode; asDiv?: boolean }) {
+  const Tag = asDiv ? "div" : "label";
   return (
-    <label className="block text-sm font-bold text-stone-700">
+    <Tag className="block text-sm font-bold text-stone-700">
       {label} {required && <span className="text-red-500">*</span>}
       {children}
       {hint && <span className="mt-1 block text-xs font-normal text-stone-400">{hint}</span>}
-    </label>
+    </Tag>
   );
 }
 
@@ -62,7 +64,7 @@ export default function StepDetails({
 
   const removePhoto = (id: string) => {
     const p = photos.find((x) => x.id === id);
-    if (p) URL.revokeObjectURL(p.preview);
+    if (p?.file) URL.revokeObjectURL(p.preview);
     setPhotos(photos.filter((x) => x.id !== id));
   };
 
@@ -159,13 +161,11 @@ export default function StepDetails({
 
       {/* زمان، مژدگانی، توضیحات */}
       <section className="grid gap-4 sm:grid-cols-2">
-        <Field label={isLost ? "تاریخ گم شدن" : "تاریخ پیدا شدن"}>
-          <input
-            type="date"
+        <Field asDiv label={isLost ? "تاریخ گم شدن" : "تاریخ پیدا شدن"}>
+          <JalaliDatePicker
             className={inputCls}
             value={draft.event_date}
-            max={new Date().toISOString().slice(0, 10)}
-            onChange={(e) => update({ event_date: e.target.value })}
+            onChange={(iso) => update({ event_date: iso })}
           />
         </Field>
         {isLost && (

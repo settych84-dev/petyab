@@ -20,7 +20,10 @@ export interface Draft {
 
 export interface Photo {
   id: string;
-  file: File;
+  /** عکس تازه که هنوز آپلود نشده */
+  file?: File;
+  /** اسم عکسی که قبلاً روی سرور ذخیره شده (در حالت ویرایش) */
+  existing?: string;
   preview: string;
 }
 

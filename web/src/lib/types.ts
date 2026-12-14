@@ -24,6 +24,9 @@ export interface Ad {
   status: AdStatus;
   vip: boolean;
   views: number;
+  expires_at: string;
+  bumped_at: string;
+  reject_reason: string;
   owner: string;
   created: string;
   updated: string;
