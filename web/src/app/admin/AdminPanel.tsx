@@ -15,6 +15,8 @@ import { browserPb, errorMessage } from "@/lib/pb-client";
 import type { Ad } from "@/lib/types";
 import { useAuth } from "@/lib/use-auth";
 import Messages from "./Messages";
+import Banners from "./Banners";
+import ReportedChats from "./ReportedChats";
 
 type Tab = "pending" | "approved" | "rejected" | "resolved" | "all";
 const TABS: [Tab, string][] = [
@@ -256,7 +258,9 @@ export default function AdminPanel() {
       )}
 
       <Messages />
+      <ReportedChats onBan={() => { setRev((r) => r + 1); load(); }} />
       <BannedUsers rev={rev} onChange={load} />
+      <Banners />
       <Settings />
     </div>
   );

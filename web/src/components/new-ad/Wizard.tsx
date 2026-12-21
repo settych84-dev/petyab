@@ -12,6 +12,7 @@ import StepCategory from "./StepCategory";
 import StepDetails from "./StepDetails";
 import StepReview, { rewardNumber } from "./StepReview";
 import Stepper from "./Stepper";
+import { eventDateError, hasContactInfo, isCityName, letterCount, MAX_REWARD } from "@/lib/validate";
 import { emptyDraft, type Draft, type Photo } from "./types";
 
 const DRAFT_KEY = "petyab:new-ad-draft";
@@ -23,6 +24,7 @@ function draftFromAd(ad: Ad): Draft {
     lat: ad.location?.lat || null, lon: ad.location?.lon || null,
     event_date: ad.event_date ? ad.event_date.slice(0, 10) : "",
     reward: ad.reward ? String(ad.reward) : "", description: ad.description,
+    contact_method: ad.contact_method || "both",
   };
 }
 
@@ -67,9 +69,20 @@ export default function Wizard({ editAd }: { editAd?: Ad }) {
 
   const validateDetails = () => {
     const e: typeof errors = {};
-    if (draft.title.trim().length < 5) e.title = "عنوان باید حداقل ۵ حرف باشد.";
+    if (draft.title.trim().length < 5 || letterCount(draft.title) < 3) e.title = "عنوان باید حداقل ۵ حرف و یک جمله‌ی واقعی باشد.";
     if (!draft.province) e.province = "استان را انتخاب کنید.";
-    if (!draft.city.trim()) e.city = "شهر را بنویسید.";
+    if (!draft.city.trim()) e.city = "شهر را از فهرست انتخاب کنید.";
+    else if (!isCityName(draft.city)) e.city = "اسم شهر را درست بنویسید (فقط حروف، بدون عدد).";
+    if (draft.kind === "lost" && draft.pet_name.trim() && letterCount(draft.pet_name) < 2) e.pet_name = "اسم حیوان را درست بنویسید.";
+    const dateErr = eventDateError(draft.event_date);
+    if (dateErr) e.event_date = dateErr;
+    if (draft.kind === "lost" && rewardNumber(draft.reward) > MAX_REWARD) e.reward = "مبلغ مژدگانی خیلی زیاد است.";
+    const textFields: [keyof Draft, string][] = [["title", "عنوان"], ["pet_name", "اسم حیوان"], ["breed", "نژاد"], ["color", "رنگ"], ["age", "سن"], ["area", "محله"], ["description", "توضیحات"]];
+    for (const [k, label] of textFields) {
+      if (!e[k] && hasContactInfo(String(draft[k] ?? ""))) {
+        e[k] = `در «${label}» شماره تلفن یا لینک ننویسید. راه تماس را پایین همین صفحه انتخاب کنید.`;
+      }
+    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -128,6 +141,7 @@ export default function Wizard({ editAd }: { editAd?: Ad }) {
         event_date: draft.event_date ? `${draft.event_date} 12:00:00.000Z` : "",
         reward: draft.kind === "lost" ? rewardNumber(draft.reward) : 0,
         description: draft.description.trim(),
+        contact_method: draft.contact_method || "both",
       };
       const newFiles = photos.filter((p) => p.file).map((p) => p.file!);
       let ad;
@@ -141,7 +155,6 @@ export default function Wizard({ editAd }: { editAd?: Ad }) {
       } else {
         ad = await pb.collection("ads").create({
           ...fields,
-          contact_phone: user.phone,
           photos: newFiles,
           status: "pending",
           owner: user.id,

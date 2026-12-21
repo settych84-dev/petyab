@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import { GENDER_LABELS, PROVINCES } from "@/lib/constants";
+import { CONTACT_METHODS, GENDER_LABELS, PROVINCES } from "@/lib/constants";
 import { faDigits } from "@/lib/format";
 import { compressImage } from "@/lib/image";
+import CityPicker from "@/components/CityPicker";
 import JalaliDatePicker from "@/components/JalaliDatePicker";
 import { MAX_PHOTOS, type Draft, type Photo } from "./types";
 
@@ -121,13 +122,16 @@ export default function StepDetails({
         {isLost && (
           <Field label="اسم حیوان" hint="اسمی که به آن واکنش نشان می‌دهد">
             <input className={inputCls} value={draft.pet_name} maxLength={40} placeholder="مثلاً ملوس" onChange={(e) => update({ pet_name: e.target.value })} />
+            {err("pet_name")}
           </Field>
         )}
         <Field label="نژاد">
           <input className={inputCls} value={draft.breed} maxLength={80} placeholder="اگر می‌دانید" onChange={(e) => update({ breed: e.target.value })} />
+          {err("breed")}
         </Field>
         <Field label="رنگ">
           <input className={inputCls} value={draft.color} maxLength={80} onChange={(e) => update({ color: e.target.value })} />
+          {err("color")}
         </Field>
         <Field label="جنسیت">
           <select className={inputCls} value={draft.gender} onChange={(e) => update({ gender: e.target.value as Draft["gender"] })}>
@@ -137,24 +141,26 @@ export default function StepDetails({
         </Field>
         <Field label="سن تقریبی">
           <input className={inputCls} value={draft.age} maxLength={40} placeholder="مثلاً ۲ سال" onChange={(e) => update({ age: e.target.value })} />
+          {err("age")}
         </Field>
       </section>
 
       {/* محل */}
       <section className="grid gap-4 sm:grid-cols-3">
         <Field label="استان" required>
-          <select className={inputCls} value={draft.province} onChange={(e) => update({ province: e.target.value })}>
+          <select className={inputCls} value={draft.province} onChange={(e) => update({ province: e.target.value, city: "" })}>
             <option value="">انتخاب کنید</option>
             {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
           {err("province")}
         </Field>
-        <Field label="شهر" required>
-          <input className={inputCls} value={draft.city} maxLength={60} onChange={(e) => update({ city: e.target.value })} />
+        <Field asDiv label="شهر" required>
+          <CityPicker className={inputCls} province={draft.province} value={draft.city} onChange={(city) => update({ city })} />
           {err("city")}
         </Field>
         <Field label="محله">
           <input className={inputCls} value={draft.area} maxLength={120} onChange={(e) => update({ area: e.target.value })} />
+          {err("area")}
         </Field>
         <div className="sm:col-span-3">
           <p className="mb-1 text-sm font-bold text-stone-700">
@@ -166,12 +172,13 @@ export default function StepDetails({
 
       {/* زمان، مژدگانی، توضیحات */}
       <section className="grid gap-4 sm:grid-cols-2">
-        <Field asDiv label={isLost ? "تاریخ گم شدن" : "تاریخ پیدا شدن"}>
+        <Field asDiv required label={isLost ? "تاریخ گم شدن" : "تاریخ پیدا شدن"} hint="حداکثر تا یک سال پیش">
           <JalaliDatePicker
             className={inputCls}
             value={draft.event_date}
             onChange={(iso) => update({ event_date: iso })}
           />
+          {err("event_date")}
         </Field>
         {isLost && (
           <Field label="مژدگانی (تومان)" hint="اختیاری">
@@ -181,10 +188,11 @@ export default function StepDetails({
               value={draft.reward}
               onChange={(e) => update({ reward: e.target.value.replace(/[^\d۰-۹]/g, "") })}
             />
+            {err("reward")}
           </Field>
         )}
         <div className="sm:col-span-2">
-          <Field label="توضیحات" hint="اسم حیوان، قلاده، علامت خاص، رفتار و هر چیزی که به شناختنش کمک می‌کند">
+          <Field label="توضیحات" hint="قلاده، علامت خاص، رفتار و هر چیزی که به شناختنش کمک می‌کند. شماره تلفن و لینک ننویسید.">
             <textarea
               rows={5}
               className={inputCls}
@@ -192,7 +200,32 @@ export default function StepDetails({
               maxLength={3000}
               onChange={(e) => update({ description: e.target.value })}
             />
+            {err("description")}
           </Field>
+        </div>
+      </section>
+
+      {/* روش تماس */}
+      <section>
+        <p className="text-sm font-bold text-stone-700">
+          دیگران چطور با شما تماس بگیرند؟ <span className="text-red-500">*</span>
+        </p>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          {CONTACT_METHODS.map((m) => {
+            const active = (draft.contact_method || "both") === m.value;
+            return (
+              <button
+                key={m.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => update({ contact_method: m.value })}
+                className={`rounded-xl border-2 p-3 text-right transition ${active ? "border-brand-600 bg-brand-50" : "border-stone-200 hover:border-brand-300"}`}
+              >
+                <span className="block text-sm font-bold">{m.label}</span>
+                <span className="mt-1 block text-xs leading-5 text-stone-500">{m.hint}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
     </div>

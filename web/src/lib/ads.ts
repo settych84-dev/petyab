@@ -5,6 +5,7 @@ export interface AdFilters {
   kind?: string;
   species?: string;
   province?: string;
+  city?: string;
   q?: string;
   page?: number;
 }
@@ -20,6 +21,7 @@ export async function searchAds(f: AdFilters, perPage = 24) {
   if (f.kind) { parts.push("kind = {:kind}"); params.kind = f.kind; }
   if (f.species) { parts.push("species = {:species}"); params.species = f.species; }
   if (f.province) { parts.push("province = {:province}"); params.province = f.province; }
+  if (f.city) { parts.push("city = {:city}"); params.city = f.city; }
   if (f.q) {
     parts.push("(title ~ {:q} || pet_name ~ {:q} || description ~ {:q} || breed ~ {:q} || city ~ {:q} || area ~ {:q})");
     params.q = f.q;

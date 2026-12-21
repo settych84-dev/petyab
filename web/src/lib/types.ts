@@ -1,5 +1,6 @@
 export type AdKind = "lost" | "found";
 export type Species = "dog" | "cat" | "bird" | "other";
+export type ContactMethod = "both" | "chat" | "phone";
 export type AdStatus = "pending" | "approved" | "rejected" | "resolved";
 
 export interface Ad {
@@ -23,6 +24,8 @@ export interface Ad {
   /** فقط برای صاحب آگهی و مدیر برگردانده می‌شود؛ بقیه با دکمه‌ی «نمایش شماره» */
   contact_phone?: string;
   reward: number;
+  /** both یا خالی = تلفن و چت، chat = فقط چت، phone = فقط تلفن */
+  contact_method: ContactMethod | "";
   status: AdStatus;
   vip: boolean;
   views: number;
@@ -35,4 +38,29 @@ export interface Ad {
   /** فقط برای مدیر: تعداد آگهی‌های فعال مشابه همین کاربر */
   similar_count?: number;
   expand?: { owner?: { id: string; phone: string; is_banned?: boolean } };
+}
+
+export interface Conversation {
+  id: string;
+  ad: string;
+  ad_title: string;
+  ad_kind: AdKind | "";
+  owner: string;
+  starter: string;
+  last_message: string;
+  last_message_at: string;
+  owner_unread: number;
+  starter_unread: number;
+  blocked_by: string;
+  reported: boolean;
+  created: string;
+  expand?: { owner?: { id: string; phone: string }; starter?: { id: string; phone: string } };
+}
+
+export interface ChatMessage {
+  id: string;
+  conversation: string;
+  sender: string;
+  text: string;
+  created: string;
 }

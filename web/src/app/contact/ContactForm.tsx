@@ -10,9 +10,12 @@ import { useAuth } from "@/lib/use-auth";
 export default function ContactForm() {
   const { user } = useAuth();
   // از دکمه‌ی «گزارش این آگهی» با ?ad=شناسه می‌آید
-  const adId = useSearchParams().get("ad") ?? "";
+  const params = useSearchParams();
+  const adId = params.get("ad") ?? "";
   const adLink = /^[a-z0-9]{15}$/.test(adId) ? `/ads/${adId}` : "";
-  const [form, setForm] = useState({ name: "", phone: "", subject: adLink ? "report" : "suggestion", body: "", ad_link: adLink });
+  // از لینک «سفارش تبلیغ» با ?topic=advertising می‌آید
+  const topic = params.get("topic") === "advertising" ? "advertising" : "suggestion";
+  const [form, setForm] = useState({ name: "", phone: "", subject: adLink ? "report" : topic, body: "", ad_link: adLink });
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));

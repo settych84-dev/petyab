@@ -134,6 +134,9 @@ export default function MyAds() {
                       تمدید رایگان
                     </button>
                   )}
+                  {ad.status === "approved" && (
+                    <Link href={`/ads/${ad.id}/poster`} className={`${btn} border-stone-300 hover:bg-stone-50`}>🖨️ پوستر چاپی</Link>
+                  )}
                   {ad.status !== "resolved" && (
                     <Link href={`/my/edit/${ad.id}`} className={`${btn} border-stone-300 hover:bg-stone-50`}>ویرایش</Link>
                   )}

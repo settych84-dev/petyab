@@ -6,11 +6,12 @@ const LINKS = [
   ["/contact", "تماس با ما"],
   ["/rules", "قوانین و مقررات"],
   ["/privacy", "حریم خصوصی"],
+  ["/contact?topic=advertising", "سفارش تبلیغ"],
 ];
 
 export default function Footer() {
   return (
-    <footer className="mt-16 border-t border-stone-200 bg-stone-50">
+    <footer className="mt-16 border-t print:hidden border-stone-200 bg-stone-50">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 text-sm text-stone-500 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="flex items-center gap-2 font-bold text-stone-700">

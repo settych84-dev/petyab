@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import Banner from "@/components/Banner";
 import AdGrid, { AdGridSkeleton } from "@/components/AdGrid";
 import SearchBar from "@/components/SearchBar";
 import { getLatestAds } from "@/lib/ads";
@@ -39,6 +40,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4">
+        <Banner placement="home" className="mb-8" />
         <div className="mb-4 flex items-end justify-between">
           <h2 className="text-xl font-black">آخرین آگهی‌ها</h2>
           <Link href="/ads" className="text-sm font-bold text-brand-600 hover:underline">همه آگهی‌ها ←</Link>

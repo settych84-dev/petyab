@@ -1,6 +1,6 @@
 import KindBadge from "@/components/KindBadge";
 import PetImage from "@/components/PetImage";
-import { GENDER_LABELS, SPECIES_LABELS } from "@/lib/constants";
+import { CONTACT_METHODS, GENDER_LABELS, SPECIES_LABELS } from "@/lib/constants";
 import { toman } from "@/lib/format";
 import type { AdKind, Species } from "@/lib/types";
 import type { Draft, Photo } from "./types";
@@ -22,6 +22,7 @@ export default function StepReview({ draft, photos }: { draft: Draft; photos: Ph
     ["روی نقشه", draft.lat !== null ? "مشخص شده ✓" : ""],
     [draft.kind === "lost" ? "تاریخ گم شدن" : "تاریخ پیدا شدن",
       draft.event_date ? new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "long" }).format(new Date(draft.event_date)) : ""],
+    ["راه تماس", CONTACT_METHODS.find((m) => m.value === (draft.contact_method || "both"))?.label ?? ""],
   ];
   const reward = rewardNumber(draft.reward);
 

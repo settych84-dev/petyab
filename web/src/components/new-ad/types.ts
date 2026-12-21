@@ -17,6 +17,7 @@ export interface Draft {
   event_date: string; // yyyy-mm-dd
   reward: string;
   description: string;
+  contact_method: "both" | "chat" | "phone";
 }
 
 export interface Photo {
@@ -30,7 +31,7 @@ export interface Photo {
 
 export const emptyDraft: Draft = {
   kind: "", species: "", title: "", pet_name: "", breed: "", color: "", gender: "", age: "",
-  province: "", city: "", area: "", lat: null, lon: null, event_date: "", reward: "", description: "",
+  province: "", city: "", area: "", lat: null, lon: null, event_date: "", reward: "", description: "", contact_method: "both",
 };
 
 export const MAX_PHOTOS = 3;

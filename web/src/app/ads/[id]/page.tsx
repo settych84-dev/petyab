@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import KindBadge from "@/components/KindBadge";
 import PhoneReveal from "@/components/PhoneReveal";
+import ChatButton from "@/components/chat/ChatButton";
+import Banner from "@/components/Banner";
 import { SafetyTips } from "@/components/SafetyTips";
 import ShareButtons from "@/components/ShareButtons";
 import ViewPing from "@/components/ViewPing";
@@ -107,7 +109,17 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
           <p className="mt-5 whitespace-pre-line leading-8 text-stone-700">{ad.description}</p>
         )}
 
-        {!resolved && !isExpired(ad) && <PhoneReveal adId={ad.id} hasReward={ad.reward > 0} />}
+        {!resolved && !isExpired(ad) && (
+          <div className="mt-6">
+            {ad.contact_method !== "chat" && <PhoneReveal adId={ad.id} hasReward={ad.reward > 0} />}
+            {ad.contact_method !== "phone" && (
+              <ChatButton adId={ad.id} ownerId={ad.owner} primary={ad.contact_method === "chat"} />
+            )}
+            {ad.contact_method === "chat" && (
+              <p className="mt-2 text-center text-xs text-stone-500">صاحب این آگهی ترجیح داده فقط از راه چت در سایت با او در ارتباط باشید.</p>
+            )}
+          </div>
+        )}
 
         {!resolved && (
           <div className="mt-3">
@@ -116,7 +128,16 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
         )}
 
         {!resolved && (
-          <div className="mt-6 rounded-2xl border border-stone-200 bg-white p-4">
+          <Link
+            href={`/ads/${ad.id}/poster`}
+            className="mt-6 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-300 py-3 font-bold text-brand-700 hover:bg-brand-50"
+          >
+            🖨️ ساخت پوستر برای چاپ و چسباندن در محله
+          </Link>
+        )}
+
+        {!resolved && (
+          <div className="mt-4 rounded-2xl border border-stone-200 bg-white p-4">
             <ShareButtons
               path={`/ads/${ad.id}`}
               text={`${ad.kind === "lost" ? "🆘 گمشده" : "🐾 پیدا شده"}: ${ad.title} - ${ad.city}${ad.area ? "، " + ad.area : ""}`}
@@ -130,6 +151,8 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
         >
           🚩 گزارش این آگهی (کلاهبرداری، تکراری یا نامناسب)
         </Link>
+
+        <Banner placement="ad" className="mt-6" />
 
         <Link href="/ads" className="mt-4 block text-center text-sm text-stone-500 hover:underline">
           بازگشت به آگهی‌ها

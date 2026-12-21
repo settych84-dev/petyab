@@ -34,7 +34,7 @@ export default function PhoneReveal({ adId, hasReward }: { adId: string; hasRewa
 
   if (phone) {
     return (
-      <a href={`tel:${phone}`} className="mt-6 block rounded-xl bg-brand-600 py-3 text-center font-bold text-white hover:bg-brand-700">
+      <a href={`tel:${phone}`} className="block rounded-xl bg-brand-600 py-3 text-center font-bold text-white hover:bg-brand-700">
         📞 تماس: <span dir="ltr">{faDigits(phone)}</span>
       </a>
     );
@@ -44,7 +44,7 @@ export default function PhoneReveal({ adId, hasReward }: { adId: string; hasRewa
     <>
       <button
         onClick={() => setOpen(true)}
-        className="mt-6 block w-full rounded-xl bg-brand-600 py-3 text-center font-bold text-white hover:bg-brand-700"
+        className="block w-full rounded-xl bg-brand-600 py-3 text-center font-bold text-white hover:bg-brand-700"
       >
         📞 نمایش شماره تماس
       </button>

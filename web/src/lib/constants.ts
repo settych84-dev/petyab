@@ -50,6 +50,12 @@ export const PROVINCES = [
   "هرمزگان", "همدان", "یزد",
 ];
 
+export const CONTACT_METHODS: { value: "both" | "chat" | "phone"; label: string; hint: string }[] = [
+  { value: "both", label: "📞 تماس تلفنی و 💬 چت", hint: "هم شماره‌تان (بعد از هشدار) نمایش داده می‌شود، هم می‌شود در سایت پیام داد" },
+  { value: "chat", label: "💬 فقط چت در سایت", hint: "شماره‌تان به هیچ‌کس نشان داده نمی‌شود" },
+  { value: "phone", label: "📞 فقط تماس تلفنی", hint: "فقط شماره‌تان (بعد از هشدار) نمایش داده می‌شود" },
+];
+
 export const STATUS_LABELS: Record<string, string> = {
   pending: "در انتظار بررسی",
   approved: "منتشر شده",
@@ -87,5 +93,6 @@ export const MESSAGE_SUBJECTS: Record<string, string> = {
   problem: "مشکل در استفاده از سایت",
   suggestion: "پیشنهاد یا انتقاد",
   delete_account: "درخواست حذف حساب",
+  advertising: "سفارش تبلیغ در سایت",
   other: "سایر",
 };

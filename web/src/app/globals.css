@@ -24,3 +24,17 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* چاپ پوستر آگهی: یک برگه‌ی A4 با رنگ‌های واقعی */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

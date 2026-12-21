@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import Banner from "@/components/Banner";
+import ProvinceCityFilter from "@/components/ProvinceCityFilter";
 import AdGrid, { AdGridSkeleton } from "@/components/AdGrid";
 import { searchAds, type AdFilters } from "@/lib/ads";
-import { KIND_LABELS, PROVINCES, SPECIES_LABELS } from "@/lib/constants";
+import { KIND_LABELS, SPECIES_LABELS } from "@/lib/constants";
 import { faDigits } from "@/lib/format";
 
 export const metadata: Metadata = { title: "همه آگهی‌ها" };
@@ -15,6 +17,7 @@ export default function AdsPage({ searchParams }: PageProps<"/ads">) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-black">آگهی‌ها</h1>
+      <Banner placement="list" className="mb-6" />
       <div className="grid gap-6 md:grid-cols-[240px_1fr]">
         <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-stone-100" />}>
           <Filters searchParams={searchParams} />
@@ -32,6 +35,7 @@ function readFilters(sp: SP): AdFilters {
     kind: one(sp.kind),
     species: one(sp.species),
     province: one(sp.province),
+    city: one(sp.city),
     q: one(sp.q).trim(),
     page: Math.max(1, Number(one(sp.page)) || 1),
   };
@@ -60,13 +64,7 @@ async function Filters({ searchParams }: { searchParams: Promise<SP> }) {
           {Object.entries(SPECIES_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </label>
-      <label className="block text-sm font-bold">
-        استان
-        <select name="province" defaultValue={f.province} className={`${select} mt-1 font-normal`}>
-          <option value="">همه</option>
-          {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
-        </select>
-      </label>
+      <ProvinceCityFilter province={f.province ?? ""} city={f.city ?? ""} className={select} />
       <button className="w-full rounded-xl bg-brand-600 py-2 font-bold text-white hover:bg-brand-700">اعمال فیلتر</button>
       <Link href="/ads" className="block text-center text-sm text-stone-500 hover:underline">پاک کردن فیلترها</Link>
     </form>
