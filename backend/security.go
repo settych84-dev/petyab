@@ -138,6 +138,9 @@ func registerSecurityRoutes(se *core.ServeEvent) {
 			if !live {
 				return apis.NewNotFoundError("شماره این آگهی در دسترس نیست.", nil)
 			}
+			if ad.GetString("contact_method") == "chat" {
+				return apis.NewNotFoundError("صاحب این آگهی فقط چت در سایت را انتخاب کرده است.", nil)
+			}
 			if !phoneLimiter.allow(e.RealIP()) {
 				return apis.NewTooManyRequestsError("تعداد درخواست‌ها زیاد بود. کمی بعد دوباره امتحان کنید.", nil)
 			}

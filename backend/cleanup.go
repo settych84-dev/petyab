@@ -3,10 +3,11 @@ package main
 // حذف خودکار آگهی‌های قدیمی (هر شب ساعت ۳:۳۰ به وقت تهران)
 //
 // قانون‌ها:
-//   - آگهی منتشرشده‌ای که تاریخش تمام شده و تا ۷ روز بعد هم تمدید یا نردبان نشده → حذف
+//   - آگهی منتشرشده‌ای که تاریخش تمام شده و تا ۷ روز بعد هم تمدید نشده → حذف
 //   - آگهی «به خانه برگشت»، ۳۰ روز بعد از برگشتن → حذف
 //   - آگهی ردشده، ۳۰ روز بعد از رد شدن → حذف
 // با حذف آگهی، عکس‌هایش هم از روی سرور پاک می‌شوند.
+//   - گفتگوهای چت، یک ماه بعد از آخرین پیام → حذف (chat.go)
 
 import (
 	"net/http"
@@ -52,6 +53,7 @@ func registerCleanup(app core.App) {
 	// ساعت ۰۰:۰۰ به وقت جهانی = ۳:۳۰ بامداد تهران
 	app.Cron().MustAdd("cleanup_old_ads", "0 0 * * *", func() {
 		_, _ = cleanupOldAds(app)
+		_, _ = cleanupOldChats(app)
 	})
 }
 
@@ -65,6 +67,7 @@ func registerCleanupRoute(se *core.ServeEvent) {
 		if err != nil {
 			return err
 		}
-		return e.JSON(http.StatusOK, map[string]any{"deleted": n})
+		chats, _ := cleanupOldChats(e.App)
+		return e.JSON(http.StatusOK, map[string]any{"deleted": n, "chats": chats})
 	})
 }
