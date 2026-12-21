@@ -7,7 +7,7 @@ import PhoneLogin from "@/components/new-ad/PhoneLogin";
 import { inputCls } from "@/components/new-ad/StepDetails";
 import { displayStatus } from "@/lib/ad-status";
 import {
-  GENDER_LABELS, KIND_LABELS, REJECT_REASONS, SPECIES_EMOJI, SPECIES_LABELS, STATUS_LABELS, STATUS_STYLES,
+  GENDER_LABELS, KIND_LABELS, REJECT_REASONS, SPECIES_LABELS, STATUS_LABELS, STATUS_STYLES,
 } from "@/lib/constants";
 import { faDigits, persianDate, timeAgo, toman } from "@/lib/format";
 import { fileUrl } from "@/lib/pb";
@@ -142,7 +142,7 @@ export default function AdminPanel() {
           {ads.map((ad) => {
             const st = displayStatus(ad);
             const info: [string, string][] = [
-              ["نوع", `${KIND_LABELS[ad.kind]} · ${SPECIES_EMOJI[ad.species]} ${SPECIES_LABELS[ad.species]}`],
+              ["نوع", `${KIND_LABELS[ad.kind]} · ${SPECIES_LABELS[ad.species]}`],
               ["اسم", ad.pet_name ?? ""],
               ["نژاد / رنگ", [ad.breed, ad.color].filter(Boolean).join(" · ")],
               ["جنسیت / سن", [ad.gender ? GENDER_LABELS[ad.gender] : "", ad.age].filter(Boolean).join(" · ")],
@@ -242,12 +242,6 @@ export default function AdminPanel() {
                         ✕ رد
                       </button>
                     )}
-                    {ad.status === "approved" && (
-                      <button disabled={!!busy} className={`${btn} border border-amber-300 text-amber-800 hover:bg-amber-50`}
-                        onClick={() => run(ad.id, () => post(`/api/admin/ads/${ad.id}/bump`), "آگهی نردبان شد. ⬆️")}>
-                        ⬆️ نردبان رایگان
-                      </button>
-                    )}
                     {owner && !owner.is_banned && (
                       <button disabled={!!busy} className={`${btn} mr-auto text-red-600 hover:bg-red-50`} onClick={() => setBanning(ad.id)}>
                         🚫 مسدود کردن کاربر
@@ -314,14 +308,14 @@ function BannedUsers({ rev, onChange }: { rev: number; onChange: () => void }) {
   );
 }
 
-/** تنظیمات سایت: قیمت نردبان و مدت نمایش آگهی */
+/** تنظیمات سایت: مدت نمایش آگهی */
 function Settings() {
-  const [rec, setRec] = useState<{ id: string; bump_price: number; ad_days: number } | null>(null);
+  const [rec, setRec] = useState<{ id: string; ad_days: number } | null>(null);
   const [saved, setSaved] = useState("");
 
   useEffect(() => {
     browserPb().collection("site_settings").getFirstListItem("").then((r) =>
-      setRec({ id: r.id, bump_price: r.bump_price, ad_days: r.ad_days }),
+      setRec({ id: r.id, ad_days: r.ad_days }),
     ).catch(() => {});
   }, []);
 
@@ -329,7 +323,7 @@ function Settings() {
   const save = async () => {
     setSaved("");
     try {
-      await browserPb().collection("site_settings").update(rec.id, { bump_price: rec.bump_price, ad_days: rec.ad_days });
+      await browserPb().collection("site_settings").update(rec.id, { ad_days: rec.ad_days });
       setSaved("ذخیره شد ✓");
     } catch (e) {
       setSaved(errorMessage(e));
@@ -341,10 +335,6 @@ function Settings() {
     <section className="mt-10 rounded-2xl border border-stone-200 bg-white p-4">
       <h2 className="font-black">تنظیمات</h2>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-bold">
-          قیمت نردبان (تومان)
-          <input inputMode="numeric" className={inputCls} value={rec.bump_price} onChange={(e) => setRec({ ...rec, bump_price: num(e.target.value) })} />
-        </label>
         <label className="block text-sm font-bold">
           مدت نمایش هر آگهی (روز)
           <input inputMode="numeric" className={inputCls} value={rec.ad_days} onChange={(e) => setRec({ ...rec, ad_days: num(e.target.value) })} />

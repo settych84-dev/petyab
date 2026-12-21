@@ -1,10 +1,9 @@
 package main
 
-// کارهای مخصوص آگهی: «پیدا شد»، تمدید، نردبان، بازدید، و کارهای مدیر (تأیید، رد، آمار)
+// کارهای مخصوص آگهی: «پیدا شد»، تمدید، بازدید، و کارهای مدیر (تأیید، رد، آمار)
 
 import (
 	"net/http"
-	"os"
 	"time"
 
 	"github.com/pocketbase/dbx"
@@ -67,7 +66,6 @@ func registerAdHooks(app core.App) {
 }
 
 func registerAdRoutes(se *core.ServeEvent) {
-	devPayment := os.Getenv("PETYAB_DEV_PAYMENT") == "1"
 	auth := apis.RequireAuth("users")
 
 	// شمارش بازدید (بدون نیاز به ورود)
@@ -118,25 +116,6 @@ func registerAdRoutes(se *core.ServeEvent) {
 		return e.JSON(http.StatusOK, ad)
 	}).Bind(auth)
 
-	// نردبان (پولی). تا وقتی درگاه پرداخت وصل نیست، فقط در حالت آزمایشی کار می‌کند
-	se.Router.POST("/api/ads/{id}/bump", func(e *core.RequestEvent) error {
-		ad, err := findOwnAd(e)
-		if err != nil {
-			return err
-		}
-		if ad.GetString("status") != "approved" {
-			return apis.NewBadRequestError("فقط آگهی منتشرشده نردبان می‌شود.", nil)
-		}
-		if !devPayment {
-			return apis.NewApiError(http.StatusPaymentRequired, "پرداخت آنلاین هنوز فعال نشده است.", nil)
-		}
-		bump(ad, e.App)
-		if err := e.App.Save(ad); err != nil {
-			return err
-		}
-		return e.JSON(http.StatusOK, ad)
-	}).Bind(auth)
-
 	// ---------- مدیر ----------
 	adminOnly := func(e *core.RequestEvent) error {
 		if !isAdmin(e) {
@@ -178,18 +157,6 @@ func registerAdRoutes(se *core.ServeEvent) {
 		return e.JSON(http.StatusOK, ad)
 	}).BindFunc(adminOnly)
 
-	se.Router.POST("/api/admin/ads/{id}/bump", func(e *core.RequestEvent) error {
-		ad, err := findAd(e)
-		if err != nil {
-			return err
-		}
-		bump(ad, e.App)
-		if err := e.App.Save(ad); err != nil {
-			return err
-		}
-		return e.JSON(http.StatusOK, ad)
-	}).BindFunc(adminOnly)
-
 	se.Router.GET("/api/admin/stats", func(e *core.RequestEvent) error {
 		count := func(where dbx.Expression) int64 {
 			n, _ := e.App.CountRecords("ads", where)
@@ -204,13 +171,4 @@ func registerAdRoutes(se *core.ServeEvent) {
 			"total":    count(nil),
 		})
 	}).BindFunc(adminOnly)
-}
-
-// نردبان: آگهی بالای لیست می‌رود و اگر منقضی شده بود، دوباره فعال می‌شود
-func bump(ad *core.Record, app core.App) {
-	now := time.Now()
-	ad.Set("bumped_at", now)
-	if ad.GetDateTime("expires_at").Time().Before(now) {
-		ad.Set("expires_at", now.AddDate(0, 0, adDays(app)))
-	}
 }

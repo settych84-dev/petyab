@@ -21,11 +21,19 @@ export const SPECIES_LABELS: Record<Species, string> = {
   other: "سایر",
 };
 
-export const SPECIES_EMOJI: Record<Species, string> = {
-  dog: "🐕",
-  cat: "🐈",
-  bird: "🦜",
-  other: "🐾",
+/** تصویر هر حیوان (برای فرم ثبت آگهی و آگهی‌های بدون عکس) */
+export const SPECIES_IMAGE: Record<Species, string> = {
+  dog: "/pets/dog.svg",
+  cat: "/pets/cat.svg",
+  bird: "/pets/bird.svg",
+  other: "/pets/other.svg",
+};
+/** رنگ پس‌زمینه‌ی کادر، هم‌رنگ تصویر هر حیوان */
+export const SPECIES_BG: Record<Species, string> = {
+  dog: "#fde68a",
+  cat: "#fecdd3",
+  bird: "#bae6fd",
+  other: "#ddd6fe",
 };
 
 export const GENDER_LABELS: Record<string, string> = {

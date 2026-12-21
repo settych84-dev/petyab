@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import AdGrid, { AdGridSkeleton } from "@/components/AdGrid";
 import SearchBar from "@/components/SearchBar";
 import { getLatestAds } from "@/lib/ads";
-import { SPECIES_EMOJI, SPECIES_LABELS } from "@/lib/constants";
+import { SPECIES_IMAGE, SPECIES_LABELS } from "@/lib/constants";
 import type { Species } from "@/lib/types";
 
 export default function Home() {
@@ -27,9 +27,11 @@ export default function Home() {
               <Link
                 key={s}
                 href={`/ads?species=${s}`}
-                className="rounded-full border border-brand-200 bg-white px-4 py-1.5 text-sm hover:border-brand-400"
+                className="flex items-center gap-2 rounded-full border border-brand-200 bg-white py-1 pl-4 pr-1 text-sm hover:border-brand-400"
               >
-                {SPECIES_EMOJI[s]} {SPECIES_LABELS[s]}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={SPECIES_IMAGE[s]} alt="" className="h-7 w-7" />
+                {SPECIES_LABELS[s]}
               </Link>
             ))}
           </div>
@@ -48,12 +50,13 @@ export default function Home() {
 
       <section className="mx-auto mt-14 grid max-w-6xl gap-4 px-4 sm:grid-cols-3">
         {[
-          ["📝", "آگهی بگذار", "عکس، محل و زمان گم شدن یا پیدا شدن حیوان را ثبت کن."],
-          ["📣", "دیده شو", "آگهی بعد از بررسی منتشر می‌شود و مردم همان محله می‌بینند."],
-          ["🏡", "برگردون خونه", "وقتی به خانه برگشت، آگهی را «به خانه برگشت» کن تا بقیه هم امیدوار شوند."],
+          ["/pets/lost.svg", "آگهی بگذار", "عکس، محل و زمان گم شدن یا پیدا شدن حیوان را ثبت کن."],
+          ["/pets/logo.svg", "دیده شو", "آگهی بعد از بررسی منتشر می‌شود و مردم همان محله می‌بینند."],
+          ["/pets/found.svg", "برگردون خونه", "وقتی به خانه برگشت، آگهی را «به خانه برگشت» کن تا بقیه هم امیدوار شوند."],
         ].map(([icon, title, text]) => (
           <div key={title} className="rounded-2xl border border-stone-200 bg-white p-5">
-            <div className="text-3xl">{icon}</div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={icon} alt="" className="h-14 w-14" />
             <h3 className="mt-2 font-bold">{title}</h3>
             <p className="mt-1 text-sm text-stone-500">{text}</p>
           </div>

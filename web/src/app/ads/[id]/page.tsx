@@ -9,7 +9,8 @@ import ShareButtons from "@/components/ShareButtons";
 import ViewPing from "@/components/ViewPing";
 import { isExpired } from "@/lib/ad-status";
 import { getAd } from "@/lib/ads";
-import { GENDER_LABELS, KIND_LABELS, SPECIES_EMOJI, SPECIES_LABELS } from "@/lib/constants";
+import PetImage from "@/components/PetImage";
+import { GENDER_LABELS, KIND_LABELS, SPECIES_LABELS } from "@/lib/constants";
 import { faDigits, persianDate, timeAgo, toman } from "@/lib/format";
 import { fileUrl } from "@/lib/pb";
 
@@ -59,9 +60,7 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
             <img key={p} src={fileUrl(ad, p, "800x600")} alt={ad.title} className="w-full rounded-2xl object-cover" />
           ))
         ) : (
-          <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-brand-50 text-8xl">
-            {SPECIES_EMOJI[ad.species]}
-          </div>
+          <PetImage species={ad.species} className="aspect-[4/3] overflow-hidden rounded-2xl" />
         )}
       </div>
 

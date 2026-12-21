@@ -6,8 +6,9 @@ import { useCallback, useEffect, useState } from "react";
 import PhoneLogin from "@/components/new-ad/PhoneLogin";
 import ShareButtons from "@/components/ShareButtons";
 import { daysLeft, displayStatus, isExpired } from "@/lib/ad-status";
-import { SPECIES_EMOJI, STATUS_LABELS, STATUS_STYLES } from "@/lib/constants";
-import { faDigits, timeAgo, toman } from "@/lib/format";
+import PetImage from "@/components/PetImage";
+import { STATUS_LABELS, STATUS_STYLES } from "@/lib/constants";
+import { faDigits, timeAgo } from "@/lib/format";
 import { fileUrl } from "@/lib/pb";
 import { browserPb, errorMessage } from "@/lib/pb-client";
 import type { Ad } from "@/lib/types";
@@ -17,21 +18,15 @@ export default function MyAds() {
   const { user, ready, logout } = useAuth();
   const router = useRouter();
   const [ads, setAds] = useState<Ad[] | null>(null);
-  const [bumpPrice, setBumpPrice] = useState(0);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState("");
   const [confirmDelete, setConfirmDelete] = useState("");
-  const [confirmBump, setConfirmBump] = useState("");
 
   const load = useCallback(async () => {
     if (!user) return;
     const pb = browserPb();
     const list = await pb.collection("ads").getFullList<Ad>({ filter: pb.filter("owner = {:id}", { id: user.id }), sort: "-created" });
     setAds(list);
-    try {
-      const s = await pb.collection("site_settings").getFirstListItem("");
-      setBumpPrice(s.bump_price ?? 0);
-    } catch {}
   }, [user]);
 
   useEffect(() => {
@@ -44,7 +39,7 @@ export default function MyAds() {
     return <PhoneLogin description="برای دیدن و مدیریت آگهی‌هایتان وارد شوید." onDone={() => {}} onCancel={() => router.push("/")} />;
   }
 
-  const act = async (id: string, action: "resolve" | "renew" | "bump" | "delete", okText: string) => {
+  const act = async (id: string, action: "resolve" | "renew" | "delete", okText: string) => {
     setBusy(id + action);
     setMsg(null);
     try {
@@ -58,7 +53,6 @@ export default function MyAds() {
     } finally {
       setBusy("");
       setConfirmDelete("");
-      setConfirmBump("");
     }
   };
 
@@ -100,7 +94,7 @@ export default function MyAds() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={fileUrl(ad, ad.photos[0], "400x300")} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-4xl">{SPECIES_EMOJI[ad.species]}</div>
+                      <PetImage species={ad.species} className="h-full" />
                     )}
                   </Link>
                   <div className="min-w-0 flex-1">
@@ -136,22 +130,9 @@ export default function MyAds() {
                     </button>
                   )}
                   {canRenew && (
-                    <button disabled={!!busy} onClick={() => act(ad.id, "renew", "آگهی تمدید شد.")} className={`${btn} border-brand-300 text-brand-700 hover:bg-brand-50`}>
+                    <button disabled={!!busy} onClick={() => act(ad.id, "renew", "آگهی تمدید شد و دوباره به بالای لیست رفت.")} className={`${btn} border-brand-300 text-brand-700 hover:bg-brand-50`}>
                       تمدید رایگان
                     </button>
-                  )}
-                  {approved && (
-                    confirmBump === ad.id ? (
-                      <span className="flex items-center gap-2 text-xs">
-                        نردبان با هزینه {toman(bumpPrice)}؟
-                        <button disabled={!!busy} onClick={() => act(ad.id, "bump", "آگهی نردبان شد و به بالای لیست رفت. ⬆️")} className={`${btn} border-brand-600 bg-brand-600 text-white`}>پرداخت</button>
-                        <button onClick={() => setConfirmBump("")} className={`${btn} border-stone-300`}>انصراف</button>
-                      </span>
-                    ) : (
-                      <button disabled={!!busy} onClick={() => setConfirmBump(ad.id)} className={`${btn} border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100`}>
-                        ⬆️ نردبان
-                      </button>
-                    )
                   )}
                   {ad.status !== "resolved" && (
                     <Link href={`/my/edit/${ad.id}`} className={`${btn} border-stone-300 hover:bg-stone-50`}>ویرایش</Link>

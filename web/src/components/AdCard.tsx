@@ -1,6 +1,7 @@
 import Link from "next/link";
 import KindBadge from "./KindBadge";
-import { SPECIES_EMOJI, SPECIES_LABELS } from "@/lib/constants";
+import { SPECIES_LABELS } from "@/lib/constants";
+import PetImage from "./PetImage";
 import { fileUrl } from "@/lib/pb";
 import { timeAgo } from "@/lib/format";
 import type { Ad } from "@/lib/types";
@@ -22,7 +23,7 @@ export default function AdCard({ ad }: { ad: Ad }) {
             className={`h-full w-full object-cover ${ad.status === "resolved" ? "grayscale" : ""}`}
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-6xl">{SPECIES_EMOJI[ad.species]}</div>
+          <PetImage species={ad.species} className="h-full" />
         )}
         <div className="absolute right-2 top-2 flex gap-1">
           <KindBadge kind={ad.kind} resolved={ad.status === "resolved"} />

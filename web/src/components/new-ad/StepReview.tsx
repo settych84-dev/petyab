@@ -1,5 +1,6 @@
 import KindBadge from "@/components/KindBadge";
-import { GENDER_LABELS, SPECIES_EMOJI, SPECIES_LABELS } from "@/lib/constants";
+import PetImage from "@/components/PetImage";
+import { GENDER_LABELS, SPECIES_LABELS } from "@/lib/constants";
 import { toman } from "@/lib/format";
 import type { AdKind, Species } from "@/lib/types";
 import type { Draft, Photo } from "./types";
@@ -37,9 +38,7 @@ export default function StepReview({ draft, photos }: { draft: Draft; photos: Ph
               <img key={p.id} src={p.preview} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
             ))
           ) : (
-            <div className="col-span-3 flex aspect-[4/3] items-center justify-center rounded-xl bg-brand-50 text-7xl sm:col-span-1">
-              {SPECIES_EMOJI[draft.species as Species]}
-            </div>
+            <PetImage species={draft.species as Species} className="col-span-3 aspect-[4/3] overflow-hidden rounded-xl sm:col-span-1" />
           )}
         </div>
         <div>

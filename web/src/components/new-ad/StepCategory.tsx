@@ -1,10 +1,10 @@
-import { SPECIES_EMOJI, SPECIES_LABELS } from "@/lib/constants";
+import { SPECIES_IMAGE, SPECIES_LABELS } from "@/lib/constants";
 import type { AdKind, Species } from "@/lib/types";
 import type { Draft } from "./types";
 
 const KINDS: { value: AdKind; icon: string; title: string; text: string }[] = [
-  { value: "lost", icon: "😿", title: "حیوانم گم شده", text: "دنبال حیوان خانگی خودم می‌گردم" },
-  { value: "found", icon: "🤲", title: "حیوانی پیدا کردم", text: "دنبال صاحب حیوانی هستم که پیدا کرده‌ام" },
+  { value: "lost", icon: "/pets/lost.svg", title: "حیوانم گم شده", text: "دنبال حیوان خانگی خودم می‌گردم" },
+  { value: "found", icon: "/pets/found.svg", title: "حیوانی پیدا کردم", text: "دنبال صاحب حیوانی هستم که پیدا کرده‌ام" },
 ];
 
 export default function StepCategory({
@@ -24,13 +24,16 @@ export default function StepCategory({
               key={k.value}
               type="button"
               onClick={() => update({ kind: k.value })}
-              className={`rounded-2xl border-2 p-5 text-right transition ${
+              className={`flex items-center gap-4 rounded-2xl border-2 p-4 text-right transition ${
                 draft.kind === k.value ? "border-brand-600 bg-brand-50" : "border-stone-200 bg-white hover:border-brand-400"
               }`}
             >
-              <div className="text-4xl">{k.icon}</div>
-              <div className="mt-2 text-lg font-black">{k.title}</div>
-              <div className="text-sm text-stone-500">{k.text}</div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={k.icon} alt="" className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
+              <div>
+                <div className="text-lg font-black">{k.title}</div>
+                <div className="text-sm text-stone-500">{k.text}</div>
+              </div>
             </button>
           ))}
         </div>
@@ -44,11 +47,12 @@ export default function StepCategory({
               key={s}
               type="button"
               onClick={() => update({ species: s })}
-              className={`rounded-2xl border-2 p-4 transition ${
+              className={`rounded-2xl border-2 p-3 transition ${
                 draft.species === s ? "border-brand-600 bg-brand-50" : "border-stone-200 bg-white hover:border-brand-400"
               }`}
             >
-              <div className="text-5xl">{SPECIES_EMOJI[s]}</div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={SPECIES_IMAGE[s]} alt="" className="mx-auto aspect-square w-full max-w-28" />
               <div className="mt-2 font-bold">{SPECIES_LABELS[s]}</div>
             </button>
           ))}
