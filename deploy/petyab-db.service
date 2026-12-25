@@ -1,0 +1,16 @@
+[Unit]
+Description=Pet Yab database (PocketBase)
+After=network.target
+
+[Service]
+User=petyab
+Group=petyab
+WorkingDirectory=/opt/petyab/backend
+EnvironmentFile=/etc/petyab.env
+ExecStart=/opt/petyab/backend/pocketbase serve --http 127.0.0.1:8090 --dir /opt/petyab/backend/pb_data
+Restart=always
+RestartSec=3
+LimitNOFILE=8192
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+[Unit]
+Description=Pet Yab website (Next.js)
+After=network.target petyab-db.service
+
+[Service]
+User=petyab
+Group=petyab
+WorkingDirectory=/opt/petyab/web
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+Environment=PB_INTERNAL_URL=http://127.0.0.1:8090
+ExecStart=/opt/petyab/node/bin/node server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
