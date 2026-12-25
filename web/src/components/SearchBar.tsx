@@ -1,4 +1,5 @@
-import { KIND_LABELS, PROVINCES } from "@/lib/constants";
+import { KIND_LABELS } from "@/lib/constants";
+import ProvinceSelect from "./ProvinceSelect";
 
 /** فرم جستجو؛ با فرم ساده HTML کار می‌کند و به صفحه /ads می‌رود */
 export default function SearchBar() {
@@ -15,12 +16,9 @@ export default function SearchBar() {
           <option key={v} value={v}>{l}</option>
         ))}
       </select>
-      <select name="province" className="rounded-xl border border-stone-200 px-3 py-3 text-stone-700">
-        <option value="">همه استان‌ها</option>
-        {PROVINCES.map((p) => (
-          <option key={p} value={p}>{p}</option>
-        ))}
-      </select>
+      <div className="sm:w-48">
+        <ProvinceSelect name="province" className="w-full rounded-xl border border-stone-200 px-3 py-3 text-stone-700" />
+      </div>
       <button className="rounded-xl bg-brand-600 px-6 py-3 font-bold text-white hover:bg-brand-700">جستجو</button>
     </form>
   );

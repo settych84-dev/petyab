@@ -13,7 +13,7 @@ import StepDetails from "./StepDetails";
 import StepReview, { rewardNumber } from "./StepReview";
 import Stepper from "./Stepper";
 import { eventDateError, hasContactInfo, isCityName, letterCount, MAX_REWARD } from "@/lib/validate";
-import { emptyDraft, type Draft, type Photo } from "./types";
+import { emptyDraft, finalTitle, type Draft, type Photo } from "./types";
 
 const DRAFT_KEY = "petyab:new-ad-draft";
 
@@ -69,7 +69,6 @@ export default function Wizard({ editAd }: { editAd?: Ad }) {
 
   const validateDetails = () => {
     const e: typeof errors = {};
-    if (draft.title.trim().length < 5 || letterCount(draft.title) < 3) e.title = "عنوان باید حداقل ۵ حرف و یک جمله‌ی واقعی باشد.";
     if (!draft.province) e.province = "استان را انتخاب کنید.";
     if (!draft.city.trim()) e.city = "شهر را از فهرست انتخاب کنید.";
     else if (!isCityName(draft.city)) e.city = "اسم شهر را درست بنویسید (فقط حروف، بدون عدد).";
@@ -128,7 +127,7 @@ export default function Wizard({ editAd }: { editAd?: Ad }) {
       const fields = {
         kind: draft.kind,
         species: draft.species,
-        title: draft.title.trim(),
+        title: finalTitle(draft),
         pet_name: draft.kind === "lost" ? draft.pet_name.trim() : "",
         breed: draft.breed.trim(),
         color: draft.color.trim(),

@@ -3,8 +3,8 @@ import type { AdKind, Species } from "@/lib/types";
 import type { Draft } from "./types";
 
 const KINDS: { value: AdKind; icon: string; title: string; text: string }[] = [
-  { value: "lost", icon: "/pets/lost.svg", title: "حیوانم گم شده", text: "دنبال حیوان خانگی خودم می‌گردم" },
-  { value: "found", icon: "/pets/found.svg", title: "حیوانی پیدا کردم", text: "دنبال صاحب حیوانی هستم که پیدا کرده‌ام" },
+  { value: "lost", icon: "/pets/lost.webp", title: "حیوانم گم شده", text: "دنبال حیوان خانگی خودم می‌گردم" },
+  { value: "found", icon: "/pets/found.webp", title: "حیوانی پیدا کردم", text: "دنبال صاحب حیوانی هستم که پیدا کرده‌ام" },
 ];
 
 export default function StepCategory({
@@ -29,7 +29,7 @@ export default function StepCategory({
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={k.icon} alt="" className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
+              <img src={k.icon} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover sm:h-24 sm:w-24" />
               <div>
                 <div className="text-lg font-black">{k.title}</div>
                 <div className="text-sm text-stone-500">{k.text}</div>
@@ -52,7 +52,7 @@ export default function StepCategory({
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={SPECIES_IMAGE[s]} alt="" className="mx-auto aspect-square w-full max-w-28" />
+              <img src={SPECIES_IMAGE[s]} alt="" className="mx-auto aspect-square w-full max-w-28 rounded-xl object-cover" />
               <div className="mt-2 font-bold">{SPECIES_LABELS[s]}</div>
             </button>
           ))}

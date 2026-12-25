@@ -90,8 +90,11 @@ export default function Poster({ params }: { params: Promise<{ id: string }> }) 
             <img
               src={ad.photos[0] ? fileUrl(ad, ad.photos[0]) : SPECIES_IMAGE[ad.species]}
               alt=""
-              className={`absolute inset-0 h-full w-full ${ad.photos[0] ? "object-cover" : "object-contain p-6"}`}
+              className="absolute inset-0 h-full w-full object-cover"
             />
+            {!ad.photos[0] && (
+              <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-3 py-1 text-sm font-bold text-white">عکس نمونه</span>
+            )}
           </div>
 
           {lost && ad.pet_name && (

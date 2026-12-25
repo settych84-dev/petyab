@@ -27,16 +27,16 @@ export default function Banner({ placement, className = "" }: { placement: Place
 
   if (!banner) return null;
   return (
-    <div className={className}>
+    <div className={`mx-auto max-w-2xl ${className}`}>
       <a
         href={`${PB_URL}/api/banners/${banner.id}/click`}
         target="_blank"
         rel="sponsored noopener"
-        className="relative block overflow-hidden rounded-2xl border border-stone-200 bg-white"
+        className="relative block overflow-hidden rounded-xl border border-stone-200 bg-white"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={fileUrl(banner, banner.image)} alt={banner.title} className="aspect-[6/1] w-full object-cover" />
-        <span className="absolute left-2 top-2 rounded bg-black/50 px-1.5 text-[10px] text-white">تبلیغ</span>
+        <span className="absolute left-2 top-2 rounded bg-black/40 px-1 text-[9px] text-white">تبلیغ</span>
       </a>
     </div>
   );

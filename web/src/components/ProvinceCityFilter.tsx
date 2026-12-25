@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CITIES } from "@/lib/cities";
 import { PROVINCES } from "@/lib/constants";
+import SearchSelect from "./SearchSelect";
 
 /** فیلتر استان و شهر در صفحه‌ی آگهی‌ها (شهرها بر اساس استان انتخاب‌شده) */
 export default function ProvinceCityFilter({ province, city, className }: { province: string; city: string; className: string }) {
@@ -11,22 +12,28 @@ export default function ProvinceCityFilter({ province, city, className }: { prov
   const cities = CITIES[p] ?? [];
   return (
     <>
-      <label className="block text-sm font-bold">
+      <div className="text-sm font-bold">
         استان
-        <select name="province" value={p} onChange={(e) => { setP(e.target.value); setC(""); }} className={`${className} mt-1 font-normal`}>
-          <option value="">همه</option>
-          {PROVINCES.map((x) => <option key={x} value={x}>{x}</option>)}
-        </select>
-      </label>
+        <div className="mt-1 font-normal">
+          <SearchSelect name="province" options={PROVINCES} value={p} onChange={(v) => { setP(v); setC(""); }} allLabel="همه‌ی استان‌ها" className={className} emptyText="استانی با این اسم پیدا نشد." />
+        </div>
+      </div>
       {p && (
-        <label className="block text-sm font-bold">
+        <div className="text-sm font-bold">
           شهر
-          <select name="city" value={c} onChange={(e) => setC(e.target.value)} className={`${className} mt-1 font-normal`}>
-            <option value="">همه‌ی شهرهای {p}</option>
-            {cities.map((x) => <option key={x} value={x}>{x}</option>)}
-            {c && !cities.includes(c) && <option value={c}>{c}</option>}
-          </select>
-        </label>
+          <div className="mt-1 font-normal">
+            <SearchSelect
+              key={p}
+              name="city"
+              options={c && !cities.includes(c) ? [...cities, c] : cities}
+              value={c}
+              onChange={setC}
+              allLabel={`همه‌ی شهرهای ${p}`}
+              className={className}
+              emptyText="شهری با این اسم پیدا نشد."
+            />
+          </div>
+        </div>
       )}
     </>
   );

@@ -4,10 +4,11 @@ import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { CONTACT_METHODS, GENDER_LABELS, PROVINCES } from "@/lib/constants";
 import { faDigits } from "@/lib/format";
-import { compressImage } from "@/lib/image";
+import { compressImage, tempId } from "@/lib/image";
 import CityPicker from "@/components/CityPicker";
+import SearchSelect from "@/components/SearchSelect";
 import JalaliDatePicker from "@/components/JalaliDatePicker";
-import { MAX_PHOTOS, type Draft, type Photo } from "./types";
+import { finalTitle, MAX_PHOTOS, type Draft, type Photo } from "./types";
 
 const LocationPicker = dynamic(() => import("./LocationPicker"), {
   ssr: false,
@@ -43,23 +44,31 @@ export default function StepDetails({
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
 
   const addFiles = async (files: FileList | null) => {
     if (!files) return;
     setBusy(true);
+    setPhotoError("");
     const room = MAX_PHOTOS - photos.length;
     const next = [...photos];
+    let failed = 0;
     for (const f of Array.from(files).slice(0, room)) {
-      if (!f.type.startsWith("image/")) continue;
+      // بعضی گوشی‌ها نوع فایل را خالی می‌فرستند؛ فقط فایل‌هایی که قطعاً عکس نیستند رد می‌شوند
+      if (f.type && !f.type.startsWith("image/")) { failed++; continue; }
       try {
         const small = await compressImage(f);
-        next.push({ id: crypto.randomUUID(), file: small, preview: URL.createObjectURL(small) });
+        next.push({ id: tempId(), file: small, preview: URL.createObjectURL(small) });
       } catch {
-        /* عکس خراب را نادیده می‌گیریم */
+        // اگر مرورگر نتوانست عکس را کوچک کند ولی فرمتش قابل قبول است، خود عکس فرستاده می‌شود
+        if (["image/jpeg", "image/png", "image/webp"].includes(f.type) && f.size <= 5 * 1024 * 1024) {
+          next.push({ id: tempId(), file: f, preview: URL.createObjectURL(f) });
+        } else failed++;
       }
     }
     setPhotos(next);
     setBusy(false);
+    if (failed) setPhotoError("این عکس باز نشد. لطفاً یک عکس دیگر (JPG یا PNG) انتخاب کنید.");
     if (fileInput.current) fileInput.current.value = "";
   };
 
@@ -109,13 +118,14 @@ export default function StepDetails({
           )}
         </div>
         <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(e) => addFiles(e.target.files)} />
+        {photoError && <p className="mt-2 text-sm text-red-600">{photoError}</p>}
       </section>
 
       {/* مشخصات */}
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <Field label="عنوان آگهی" required hint="مثلاً: گربه طوسی با قلاده قرمز در سعادت‌آباد">
-            <input className={inputCls} value={draft.title} maxLength={120} onChange={(e) => update({ title: e.target.value })} />
+          <Field label="عنوان آگهی" hint="اختیاری. اگر خالی بگذارید، خودمان می‌نویسیم.">
+            <input className={inputCls} value={draft.title} maxLength={120} placeholder={finalTitle({ ...draft, title: "" })} onChange={(e) => update({ title: e.target.value })} />
             {err("title")}
           </Field>
         </div>
@@ -147,11 +157,15 @@ export default function StepDetails({
 
       {/* محل */}
       <section className="grid gap-4 sm:grid-cols-3">
-        <Field label="استان" required>
-          <select className={inputCls} value={draft.province} onChange={(e) => update({ province: e.target.value, city: "" })}>
-            <option value="">انتخاب کنید</option>
-            {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
+        <Field asDiv label="استان" required>
+          <SearchSelect
+            className={inputCls}
+            options={PROVINCES}
+            value={draft.province}
+            onChange={(province) => update({ province, city: "" })}
+            placeholder="انتخاب یا جستجوی استان"
+            emptyText="استانی با این اسم پیدا نشد."
+          />
           {err("province")}
         </Field>
         <Field asDiv label="شهر" required>

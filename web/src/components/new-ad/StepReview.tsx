@@ -3,7 +3,7 @@ import PetImage from "@/components/PetImage";
 import { CONTACT_METHODS, GENDER_LABELS, SPECIES_LABELS } from "@/lib/constants";
 import { toman } from "@/lib/format";
 import type { AdKind, Species } from "@/lib/types";
-import type { Draft, Photo } from "./types";
+import { finalTitle, type Draft, type Photo } from "./types";
 
 export function rewardNumber(s: string) {
   return Number(s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))) || 0;
@@ -44,7 +44,7 @@ export default function StepReview({ draft, photos }: { draft: Draft; photos: Ph
         </div>
         <div>
           <KindBadge kind={draft.kind as AdKind} />
-          <h2 className="mt-2 text-xl font-black">{draft.title}</h2>
+          <h2 className="mt-2 text-xl font-black">{finalTitle(draft)}</h2>
           {reward > 0 && <p className="mt-2 rounded-xl bg-amber-50 p-2 text-sm font-bold text-amber-800">مژدگانی: {toman(reward)}</p>}
           <dl className="mt-3 divide-y divide-stone-100 text-sm">
             {rows.filter(([, v]) => v).map(([k, v]) => (

@@ -1,4 +1,6 @@
 import type { AdKind, Species } from "@/lib/types";
+import { SPECIES_LABELS } from "@/lib/constants";
+import { letterCount } from "@/lib/validate";
 
 export interface Draft {
   kind: AdKind | "";
@@ -35,3 +37,13 @@ export const emptyDraft: Draft = {
 };
 
 export const MAX_PHOTOS = 3;
+
+/** عنوان آگهی: اگر کاربر ننوشته یا خیلی کوتاه نوشته، از نوع آگهی و حیوان و شهر ساخته می‌شود */
+export function finalTitle(d: Draft): string {
+  const species = d.species ? SPECIES_LABELS[d.species] : "حیوان";
+  const auto = `${species} ${d.kind === "found" ? "پیدا شده" : "گم شده"}${d.city.trim() ? ` در ${d.city.trim()}` : ""}`;
+  const typed = d.title.trim();
+  if (!typed) return auto;
+  if (typed.length >= 5 && letterCount(typed) >= 3) return typed;
+  return `${auto}، ${typed}`.slice(0, 120);
+}
