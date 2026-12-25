@@ -67,11 +67,48 @@ func randomCode() (string, error) {
 	return fmt.Sprintf("%0*d", otpLength, n.Int64()), nil
 }
 
+// syncAdmin شماره‌هایی که در ADMIN_PHONES آمده‌اند را مدیر سایت می‌کند (مثلاً ADMIN_PHONES=09121234567,09351234567)
+// فقط اگر شماره‌ی حساب تأییدشده باشد (با کد پیامکی یا با دستور verify-phone روی سرور).
+func syncAdmin(app core.App, user *core.Record, phone string) error {
+	wantAdmin := false
+	for _, p := range strings.Split(os.Getenv("ADMIN_PHONES"), ",") {
+		if normalizePhone(p) == phone && user.GetBool("phone_verified") {
+			wantAdmin = true
+		}
+	}
+	if user.GetBool("is_admin") != wantAdmin {
+		user.Set("is_admin", wantAdmin)
+		return app.Save(user)
+	}
+	return nil
+}
+
+// authMode روش ورود: "otp" (کد پیامکی، پیش‌فرض) یا "password" (موبایل و رمز، تا وقتی پیامک وصل نیست)
+func authMode() string {
+	if os.Getenv("PETYAB_AUTH_MODE") == "password" {
+		return "password"
+	}
+	return "otp"
+}
+
 func registerPhoneAuthRoutes(se *core.ServeEvent, sms SMSSender) {
 	devMode := os.Getenv("PETYAB_DEV_OTP") == "1"
+	if authMode() == "password" {
+		devMode = false
+	}
+
+	// سایت از این‌جا می‌فهمد فرم ورود با کد باشد یا با رمز
+	se.Router.GET("/api/auth-mode", func(e *core.RequestEvent) error {
+		return e.JSON(http.StatusOK, map[string]any{"mode": authMode()})
+	})
+
+	registerPasswordLogin(se)
 
 	// مرحله ۱: درخواست کد
 	se.Router.POST("/api/phone/request-otp", func(e *core.RequestEvent) error {
+		if authMode() == "password" {
+			return apis.NewBadRequestError("ورود با کد پیامکی فعلاً فعال نیست.", nil)
+		}
 		var body struct {
 			Phone string `json:"phone"`
 		}
@@ -126,6 +163,9 @@ func registerPhoneAuthRoutes(se *core.ServeEvent, sms SMSSender) {
 
 	// مرحله ۲: بررسی کد و ورود (اگر کاربر وجود نداشت، ساخته می‌شود)
 	se.Router.POST("/api/phone/verify", func(e *core.RequestEvent) error {
+		if authMode() == "password" {
+			return apis.NewBadRequestError("ورود با کد پیامکی فعلاً فعال نیست.", nil)
+		}
 		var body struct {
 			Phone string `json:"phone"`
 			Code  string `json:"code"`
@@ -164,23 +204,23 @@ func registerPhoneAuthRoutes(se *core.ServeEvent, sms SMSSender) {
 			user.SetEmail(phone + "@phone.petyab.local") // ایمیل ساختگی؛ ورود فقط با موبایل است
 			user.SetRandomPassword()
 			user.SetVerified(true)
+			user.Set("phone_verified", true)
+			if err := e.App.Save(user); err != nil {
+				return err
+			}
+		} else if !user.GetBool("phone_verified") {
+			// حسابی که بدون تأیید شماره (با رمز) ساخته شده بود؛ حالا صاحب واقعی شماره ثابت شد:
+			// رمز قبلی باطل و همه‌ی ورودهای قبلی بیرون انداخته می‌شوند
+			user.SetRandomPassword()
+			user.RefreshTokenKey()
+			user.Set("phone_verified", true)
 			if err := e.App.Save(user); err != nil {
 				return err
 			}
 		}
 
-		// شماره‌هایی که در ADMIN_PHONES آمده‌اند، مدیر سایت هستند (مثلاً ADMIN_PHONES=09121234567,09351234567)
-		wantAdmin := false
-		for _, p := range strings.Split(os.Getenv("ADMIN_PHONES"), ",") {
-			if normalizePhone(p) == phone {
-				wantAdmin = true
-			}
-		}
-		if user.GetBool("is_admin") != wantAdmin {
-			user.Set("is_admin", wantAdmin)
-			if err := e.App.Save(user); err != nil {
-				return err
-			}
+		if err := syncAdmin(e.App, user, phone); err != nil {
+			return err
 		}
 
 		return apis.RecordAuthResponse(e, user, "phone", nil)

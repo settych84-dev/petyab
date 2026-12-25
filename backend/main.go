@@ -15,6 +15,8 @@ func main() {
 	// اجرای فایل‌های pb_migrations (ساخت و تغییر جدول‌ها)
 	jsvm.MustRegister(app, jsvm.Config{})
 
+	registerVerifyPhoneCmd(app)
+
 	sms := newSMSSender()
 	registerAdHooks(app)
 	registerCleanup(app)
